@@ -281,6 +281,7 @@ function animatePour(ai,bi,n,color){
     const K={k:0};
     const setRot=()=>{a.rot=dir*K.k*lipAngle(a,(V0-n*P.p)*u,dir);};
     const tl=g.timeline({onUpdate:mark});
+    tl.timeScale(1.3); // hele hældningen afspilles 30 % hurtigere
     // Alle bevægelser kører i egne spor og overlapper, så de glider over i hinanden.
     // Tilløb (eget spor: ax/ar lægges oven i rejsen)
     tl.to(a,{ax:-dir*a.h*.13,ar:-dir*.14,duration:.26,ease:'sine.out'},0)
