@@ -62,13 +62,15 @@ main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;
 #cv{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 #rack{--w:clamp(36px,11vw,54px);display:grid;grid-template-columns:repeat(var(--cols,5),var(--w));gap:50px calc(var(--w)*.34);justify-content:center;position:relative;z-index:2}
 .tube{width:var(--w);height:calc(var(--w)*3.5);padding:0;border:0;background:transparent;border-radius:0 0 calc(var(--w)/2) calc(var(--w)/2)}
-#win{position:absolute;inset:auto 16px 50% 16px;transform:translateY(50%) rotate(-1deg);max-width:340px;margin:0 auto;background:linear-gradient(var(--card1),var(--card2));border:2px solid var(--ink);border-radius:14px;
+#win,#lose{position:absolute;inset:auto 16px 50% 16px;transform:translateY(50%) rotate(-1deg);max-width:340px;margin:0 auto;background:linear-gradient(var(--card1),var(--card2));border:2px solid var(--ink);border-radius:14px;
 box-shadow:0 18px 40px var(--shade),0 4px 0 var(--edge);padding:20px;display:none;flex-direction:column;gap:10px;z-index:5}
-#win.on{display:flex;animation:pop .55s cubic-bezier(.3,1.5,.5,1) .7s backwards}
+#win.on,#lose.on{display:flex;animation:pop .55s cubic-bezier(.3,1.5,.5,1) .7s backwards}
 @keyframes pop{from{opacity:0;transform:translateY(60%) rotate(-6deg) scale(.7)}}
-#win h2{font-family:var(--display);font-weight:800;font-size:26px;margin:0;letter-spacing:-.02em;text-wrap:balance}
-#win p{margin:0;color:var(--ink-soft)}
-#next{background:linear-gradient(var(--strong1),var(--strong2));color:var(--strong-ink);border:0;border-radius:10px;padding:13px;font-weight:600;font-size:15px;box-shadow:inset 0 1px 0 #ffffff40,0 3px 0 var(--edge)}
+#win h2,#lose h2{font-family:var(--display);font-weight:800;font-size:26px;margin:0;letter-spacing:-.02em;text-wrap:balance}
+#win p,#lose p{margin:0;color:var(--ink-soft)}
+#next,#lr{background:linear-gradient(var(--strong1),var(--strong2));color:var(--strong-ink);border:0;border-radius:10px;padding:13px;font-weight:600;font-size:15px;box-shadow:inset 0 1px 0 #ffffff40,0 3px 0 var(--edge)}
+#lose .sec{background:transparent;color:var(--ink);border:1.5px solid var(--ink);border-radius:10px;padding:11px;font-weight:600;font-size:14px}
+#lose .sec[hidden]{display:none}
 </style>
 <main>
   <canvas id="cv" aria-hidden="true"></canvas>
@@ -77,6 +79,13 @@ box-shadow:0 18px 40px var(--shade),0 4px 0 var(--edge);padding:20px;display:non
     <h2 id="wt">Prøven er ren.</h2>
     <p id="wp"></p>
     <button id="next" type="button">Næste prøve</button>
+  </div>
+  <div id="lose" role="dialog" aria-labelledby="lt">
+    <h2 id="lt">Ingen flere træk.</h2>
+    <p id="lp">Der er ikke flere glas, du kan hælde i.</p>
+    <button id="lx" class="sec" type="button">Brug ekstra glas</button>
+    <button id="lu" class="sec" type="button">Fortryd sidste træk</button>
+    <button id="lr" type="button">Start forfra</button>
   </div>
 </main>
 
@@ -182,6 +191,37 @@ function newLevel(level){
   save(); hardSync('intro');
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function hasMove(){
+  for(let a=0;a<S.tubes.length;a++)for(let b=0;b<S.tubes.length;b++)if(canPour(a,b))return true;
+  return false;
+}
+// Låst: ingen række træk kan afsløre et skjult lag eller løse spillet. Kun frem-og-tilbage-træk er tilbage.
+function deadEnd(){
+  if(solved(S.tubes))return false;
+  const start=S.tubes.map((t,i)=>t.map((c,j)=>S.hidden[i][j]?-1:c));
+  const key=ts=>ts.map(t=>t.join(',')).sort().join('|');
+  const seen=new Set([key(start)]), stack=[start]; let n=0;
+  while(stack.length){
+    if(++n>20000)return false;
+    const ts=stack.pop();
+    for(let a=0;a<ts.length;a++){
+      const A=ts[a]; if(!A.length)continue;
+      const top=A[A.length-1]; let run=1;
+      while(run<A.length&&A[A.length-1-run]===top)run++;
+      for(let b=0;b<ts.length;b++){
+        const B=ts[b];
+        if(b===a||B.length>=CAP||(B.length&&B[B.length-1]!==top))continue;
+        const m=Math.min(run,CAP-B.length), nx=ts.map(t=>t.slice());
+        for(let k=0;k<m;k++)nx[b].push(nx[a].pop());
+        const na=nx[a];
+        if(na.length&&na[na.length-1]===-1)return false;          // et skjult lag kommer frem
+        if(nx.every(t=>!t.length||(t.length===CAP&&t.every(c=>c===t[0]&&c!==-1))))return false;
+        const k2=key(nx); if(!seen.has(k2)){seen.add(k2);stack.push(nx);}
+      }
+    }
+  }
+  return true;
+}
 function canPour(a,b){
   const A=S.tubes[a],B=S.tubes[b];
   if(a===b||!A.length||B.length>=CAP)return false;
@@ -497,6 +537,14 @@ function sync(animate){
   $('extra').disabled=S.extra;
   const won=solved(S.tubes), was=$('win').classList.contains('on');
   $('win').classList.toggle('on',won);
+  // Ingen træk tilbage: spillet stopper og tilbyder ekstra glas, fortryd eller forfra
+  const stuck=!won&&deadEnd(), wasStuck=$('lose').classList.contains('on');
+  $('lose').classList.toggle('on',stuck);
+  if(stuck){
+    $('lx').hidden=S.extra; $('lu').hidden=!S.history.length;
+    $('lp').textContent=(hasMove()?'Du kan kun flytte de samme farver frem og tilbage. ':'Der er ikke flere glas, du kan hælde i. ')+(S.extra?'Du har brugt dit ekstra glas.':'Du har stadig dit ekstra glas.');
+    if(animate&&!wasStuck)V.forEach((v,i)=>refuse(v));
+  }
   if(won){
     $('wp').textContent='Prøve '+S.level+' sorteret på '+S.moves+' træk.';
     if(animate&&!was)V.forEach((v,i)=>{ // sejrsbølge
@@ -522,7 +570,7 @@ function hardSync(mode){
 }
 
 function tap(i){
-  if(busy||solved(S.tubes)||V[i].front)return; // et glas på vej hjem kan ikke vælges, før det er landet
+  if(busy||solved(S.tubes)||$('lose').classList.contains('on')||V[i].front)return; // et glas på vej hjem kan ikke vælges, før det er landet
   const t=S.tubes[i], prev=S.sel;
   if(prev===null){
     if(t.length&&!done(t)){S.sel=i;liftUp(V[i]);} else refuse(V[i]);
@@ -559,6 +607,9 @@ $('extra').addEventListener('click',()=>{
   const v=V[V.length-1]; v.dy=-60; g.to(v,{dy:0,duration:D(.7),ease:'bounce.out',onUpdate:mark});
 });
 $('next').addEventListener('click',()=>newLevel(S.level+1));
+$('lx').addEventListener('click',()=>$('extra').click());
+$('lu').addEventListener('click',()=>$('undo').click());
+$('lr').addEventListener('click',()=>$('reset').click());
 window.addEventListener('resize',mark);
 if(window.ResizeObserver)new ResizeObserver(mark).observe(document.body);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(mark);
