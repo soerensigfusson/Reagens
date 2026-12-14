@@ -284,7 +284,7 @@ function animatePour(ai,bi,n,color){
     tl.timeScale(1.3); // hele hældningen afspilles 30 % hurtigere
     // Alle bevægelser kører i egne spor og overlapper, så de glider over i hinanden.
     // Tilløb (eget spor: ax/ar lægges oven i rejsen)
-    tl.to(a,{ax:-dir*a.h*.13,ar:-dir*.14,duration:.26,ease:'sine.out'},0)
+    tl.to(a,{ax:-dir*a.h*.07,ar:-dir*.07,duration:.26,ease:'sine.out'},0)
       .to(a,{ax:0,ar:0,duration:.45,ease:'sine.inOut'},.26);
     tl.to(a,{sy:.94,sx:1.04,duration:.16,ease:'sine.out'},0);
     // Rejsen begynder, mens glasset stadig læner sig tilbage
