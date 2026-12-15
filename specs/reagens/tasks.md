@@ -1,30 +1,30 @@
 # Opgaver: Reagens
 
-Status: **udkast til godkendelse**. Bygger på den godkendte `plan.md`. AK = acceptkriterium i `spec.md`.
+Status: **godkendt** 15. december 2026. Bygger på den godkendte `plan.md`. AK = acceptkriterium i `spec.md`.
 
-Opgaver mærket **[uafhængig]** kan laves i vilkårlig rækkefølge efter de opgaver, de bygger på. Hver opgave afsluttes med, at alle tests i `node --test tests/` består.
+Opgaver mærket **[uafhængig]** kan laves i vilkårlig rækkefølge efter de opgaver, de bygger på. Hver opgave afsluttes med, at alle tests består. Testene køres med `node --test` i repositoriets rod (Node 22 finder selv `tests/*.test.js`; `node --test tests/` fra planen virker ikke i Node 22).
 
 ## Fundament
 
-- [ ] **1. Testopsætning og skelet til `logic.js`**
+- [x] **1. Testopsætning og skelet til `logic.js`**
   Opret `logic.js` med tomme funktioner fra planen og eksport til både browser og Node. Opret `tests/logic.test.js` med én test, der indlæser filen.
   *Filer:* `logic.js`, `tests/logic.test.js`
   *AK:* ingen direkte (grundlag)
-  *Verificering:* `node --test tests/` kører og består.
+  *Verificering:* `node --test` kører og består.
 
-- [ ] **2. Tests af den nuværende opførsel**
+- [x] **2. Tests af den nuværende opførsel**
   Skriv tests af det, der allerede virker, før logikken flyttes: regler for hældning og valg, færdigt og løst, blanding, skjulte lag, låst stilling og prøve 1–13's sværhedsgrad. Testene fejler, fordi funktionerne er tomme.
   *Filer:* `tests/logic.test.js`
   *AK:* 1–10, 12, 13, 19
   *Verificering:* testene kører og fejler af den forventede grund.
 
-- [ ] **3. Flyt logikken til `logic.js`**
+- [x] **3. Flyt logikken til `logic.js`**
   Flyt blanding, løsbarhed, hældning, låst stilling og sværhedsgrad fra `index.html` til `logic.js`, og tilføj `decideTap`. Ingen ny opførsel.
   *Filer:* `logic.js`
   *AK:* 1–10, 12, 13, 19
   *Verificering:* testene fra opgave 2 består.
 
-- [ ] **4. `index.html` bruger `logic.js`**
+- [x] **4. `index.html` bruger `logic.js`**
   Fjern den flyttede kode fra siden, indlæs `logic.js`, og lad trykket udføre svaret fra `decideTap`. Tilføj `logic.js` til offline-listen i `sw.js`.
   *Filer:* `index.html`, `sw.js`
   *AK:* 21–27, 31 (må ikke gå i stykker)

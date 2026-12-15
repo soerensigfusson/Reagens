@@ -103,6 +103,7 @@ footer button:disabled{opacity:.45;box-shadow:0 1px 0 var(--edge);transform:tran
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="logic.js"></script>
 <script>
 (function(){
 const CAP=4, KEY='reagens-v1';
@@ -110,8 +111,8 @@ const COLORS=['#d7263d','#f08a24','#f2cc2f','#2e9e5b','#17b8be','#2a5bd7','#7d3f
 const NAMES=['rød','orange','gul','grøn','turkis','blå','lilla','pink','brun'];
 const $=id=>document.getElementById(id);
 const rack=$('rack'), cv=$('cv'), ctx=cv.getContext('2d');
-const g=window.gsap;
-if(!g){$('hint').textContent='Animationsbiblioteket kunne ikke hentes. Prøv at genindlæse siden.';return;}
+const g=window.gsap, L=window.ReagensLogic;
+if(!g||!L){$('hint').textContent='Animationsbiblioteket kunne ikke hentes. Prøv at genindlæse siden.';return;}
 g.defaults({overwrite:'auto'});
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let S=null, busy=false, dirty=true, V=[], bubbles=[], flights=[];
@@ -133,109 +134,18 @@ new MutationObserver(pickTheme).observe(document.documentElement,{attributes:tru
 const stream={on:false,head:0,tail:0,wd:0,color:'#000',src:null,dst:null};
 const mark=()=>{dirty=true;};
 
-/* ---------- spillogik ---------- */
-const done=t=>t.length===CAP&&t.every(c=>c===t[0]);
-const solved=ts=>ts.every(t=>!t.length||done(t));
-const copy=ts=>ts.map(t=>t.slice());
-
-function solvable(start){
-  const seen=new Set(), stack=[start]; let n=0;
-  const key=ts=>ts.map(t=>t.join('')).sort().join('|');
-  while(stack.length){
-    const ts=stack.pop(), k=key(ts);
-    if(seen.has(k))continue; seen.add(k);
-    if(solved(ts))return true;
-    if(++n>30000)return false;
-    for(let a=0;a<ts.length;a++){
-      const A=ts[a]; if(!A.length||done(A))continue;
-      const top=A[A.length-1]; let run=1;
-      while(run<A.length&&A[A.length-1-run]===top)run++;
-      let triedEmpty=false;
-      for(let b=0;b<ts.length;b++){
-        if(b===a)continue; const B=ts[b];
-        if(B.length>=CAP)continue;
-        if(B.length){if(B[B.length-1]!==top)continue;}
-        else{if(triedEmpty||run===A.length)continue; triedEmpty=true;}
-        const m=Math.min(run,CAP-B.length), nx=copy(ts);
-        for(let i=0;i<m;i++)nx[b].push(nx[a].pop());
-        stack.push(nx);
-      }
-    }
-  }
-  return false;
-}
-function deal(nc){
-  let ts;
-  for(let tryN=0;tryN<40;tryN++){
-    const pool=[];
-    for(let c=0;c<nc;c++)for(let i=0;i<CAP;i++)pool.push(c);
-    for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
-    ts=[];
-    for(let i=0;i<nc;i++)ts.push(pool.slice(i*CAP,i*CAP+CAP));
-    ts.push([],[]);
-    if(ts.some(done))continue;
-    if(solvable(ts))break;
-  }
-  return ts;
-}
+/* ---------- spillogik (logic.js) ---------- */
+const done=L.isDone, solved=L.isSolved, copy=L.copy;
 const HINT_MYSTERY='Skjulte lag: du ser først farven, når laget ligger øverst.';
 function newLevel(level){
-  const nc=Math.min(3+Math.floor((level-1)/2),COLORS.length);
-  const tubes=deal(nc);
-  const mystery=level>=5&&level%2===1;
-  const hidden=tubes.map(t=>t.map((_,i)=>mystery&&i<t.length-1));
-  S={level,tubes,hidden,moves:0,history:[],extra:false,sel:null,
-     init:{tubes:copy(tubes),hidden:copy(hidden)},mystery};
-  $('hint').textContent=mystery?HINT_MYSTERY
+  S=L.newState(level);
+  $('hint').textContent=S.mystery?HINT_MYSTERY
     : level===1 ? 'Tryk på et glas, og tryk så på det glas, du vil hælde over i. Målet er én farve i hvert glas.' : '';
   save(); hardSync('intro');
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
-function hasMove(){
-  for(let a=0;a<S.tubes.length;a++)for(let b=0;b<S.tubes.length;b++)if(canPour(a,b))return true;
-  return false;
-}
-// Låst: ingen række træk kan afsløre et skjult lag eller løse spillet. Kun frem-og-tilbage-træk er tilbage.
-function deadEnd(){
-  if(solved(S.tubes))return false;
-  const start=S.tubes.map((t,i)=>t.map((c,j)=>S.hidden[i][j]?-1:c));
-  const key=ts=>ts.map(t=>t.join(',')).sort().join('|');
-  const seen=new Set([key(start)]), stack=[start]; let n=0;
-  while(stack.length){
-    if(++n>20000)return false;
-    const ts=stack.pop();
-    for(let a=0;a<ts.length;a++){
-      const A=ts[a]; if(!A.length)continue;
-      const top=A[A.length-1]; let run=1;
-      while(run<A.length&&A[A.length-1-run]===top)run++;
-      for(let b=0;b<ts.length;b++){
-        const B=ts[b];
-        if(b===a||B.length>=CAP||(B.length&&B[B.length-1]!==top))continue;
-        const m=Math.min(run,CAP-B.length), nx=ts.map(t=>t.slice());
-        for(let k=0;k<m;k++)nx[b].push(nx[a].pop());
-        const na=nx[a];
-        if(na.length&&na[na.length-1]===-1)return false;          // et skjult lag kommer frem
-        if(nx.every(t=>!t.length||(t.length===CAP&&t.every(c=>c===t[0]&&c!==-1))))return false;
-        const k2=key(nx); if(!seen.has(k2)){seen.add(k2);stack.push(nx);}
-      }
-    }
-  }
-  return true;
-}
-function canPour(a,b){
-  const A=S.tubes[a],B=S.tubes[b];
-  if(a===b||!A.length||B.length>=CAP)return false;
-  return !B.length||B[B.length-1]===A[A.length-1];
-}
-function pour(a,b){
-  const A=S.tubes[a],B=S.tubes[b],HA=S.hidden[a],HB=S.hidden[b];
-  S.history.push({tubes:copy(S.tubes),hidden:copy(S.hidden),extra:S.extra});
-  if(S.history.length>200)S.history.shift();
-  const top=A[A.length-1]; let n=0;
-  while(A.length&&A[A.length-1]===top&&!HA[A.length-1]&&B.length<CAP){B.push(A.pop());HA.pop();HB.push(false);n++;}
-  if(HA.length)HA[HA.length-1]=false;
-  S.moves++; return n;
-}
+const hasMove=()=>L.hasMove(S), deadEnd=()=>L.isDeadEnd(S);
+const pour=(a,b)=>L.pour(S,a,b);
 
 /* ---------- bevægelse (GSAP) ---------- */
 const D=x=>RM?0.001:x;
@@ -572,21 +482,18 @@ function hardSync(mode){
 
 function tap(i){
   if(busy||solved(S.tubes)||$('lose').classList.contains('on')||V[i].front)return; // et glas på vej hjem kan ikke vælges, før det er landet
-  const t=S.tubes[i], prev=S.sel;
-  if(prev===null){
-    if(t.length&&!done(t)){S.sel=i;liftUp(V[i]);} else refuse(V[i]);
-  }else if(prev===i){
-    S.sel=null; setDown(V[i]);
-  }else if(canPour(prev,i)){
+  const d=L.decideTap(S,i), prev=S.sel;
+  if(d.type==='pour'){
     const color=COLORS[S.tubes[prev][S.tubes[prev].length-1]];
     const n=pour(prev,i); S.sel=null; save();
     if(RM){hardSync();return;}
     busy=true;
     animatePour(prev,i,n,color).then(()=>{busy=false;sync(true);});
     return;
-  }else if(t.length&&!done(t)){
-    S.sel=i; setDown(V[prev]); liftUp(V[i]);
-  }else refuse(V[i]);
+  }
+  if(d.type==='select'){if(prev!==null)setDown(V[prev]); S.sel=i; liftUp(V[i]);}
+  else if(d.type==='deselect'){S.sel=null; setDown(V[i]);}
+  else refuse(V[i]);
   save();
   [...rack.children].forEach((el,j)=>el.setAttribute('aria-pressed',S.sel===j));
 }
