@@ -1,0 +1,77 @@
+# Opgaver: Reagens
+
+Status: **udkast til godkendelse**. Bygger på den godkendte `plan.md`. AK = acceptkriterium i `spec.md`.
+
+Opgaver mærket **[uafhængig]** kan laves i vilkårlig rækkefølge efter de opgaver, de bygger på. Hver opgave afsluttes med, at alle tests i `node --test tests/` består.
+
+## Fundament
+
+- [ ] **1. Testopsætning og skelet til `logic.js`**
+  Opret `logic.js` med tomme funktioner fra planen og eksport til både browser og Node. Opret `tests/logic.test.js` med én test, der indlæser filen.
+  *Filer:* `logic.js`, `tests/logic.test.js`
+  *AK:* ingen direkte (grundlag)
+  *Verificering:* `node --test tests/` kører og består.
+
+- [ ] **2. Tests af den nuværende opførsel**
+  Skriv tests af det, der allerede virker, før logikken flyttes: regler for hældning og valg, færdigt og løst, blanding, skjulte lag, låst stilling og prøve 1–13's sværhedsgrad. Testene fejler, fordi funktionerne er tomme.
+  *Filer:* `tests/logic.test.js`
+  *AK:* 1–10, 12, 13, 19
+  *Verificering:* testene kører og fejler af den forventede grund.
+
+- [ ] **3. Flyt logikken til `logic.js`**
+  Flyt blanding, løsbarhed, hældning, låst stilling og sværhedsgrad fra `index.html` til `logic.js`, og tilføj `decideTap`. Ingen ny opførsel.
+  *Filer:* `logic.js`
+  *AK:* 1–10, 12, 13, 19
+  *Verificering:* testene fra opgave 2 består.
+
+- [ ] **4. `index.html` bruger `logic.js`**
+  Fjern den flyttede kode fra siden, indlæs `logic.js`, og lad trykket udføre svaret fra `decideTap`. Tilføj `logic.js` til offline-listen i `sw.js`.
+  *Filer:* `index.html`, `sw.js`
+  *AK:* 21–27, 31 (må ikke gå i stykker)
+  *Verificering:* billedstribe af valg, hæld i begge retninger, prop og låst stilling i testbrowser ser ud som før. Offline genstart virker.
+
+## Nye funktioner
+
+- [ ] **5. Pladsberegning og tre rækker** [uafhængig efter 4]
+  Beregn glassenes bredde ud fra ledig bredde og højde, og brug tre rækker ved 13 glas eller flere. Lægges før de nye farver, fordi det er planens største risiko.
+  *Filer:* `index.html`
+  *AK:* 15
+  *Verificering:* stillbilleder med 15 glas på 375×667 og 390×844 i begge temaer. Er glassene for små at ramme på iPhone SE, stopper jeg og foreslår en ændring af spec'en.
+
+- [ ] **6. Sværhedsgrad efter prøve 13** [uafhængig efter 3]
+  Test først, så `levelConfig` for 10–12 farver og skjulte lag fra prøve 14.
+  *Filer:* `tests/logic.test.js`, `logic.js`
+  *AK:* 11, 14, og 1 og 7 for prøve 14–30
+  *Verificering:* tabeltest for prøve 1–40 og blandingstest for prøve 1–30 består.
+
+- [ ] **7. Tre nye farver** (efter 5 og 6)
+  Tilføj lime, hvid og vinrød med navne til skærmlæser.
+  *Filer:* `index.html`
+  *AK:* 11, 33, 34
+  *Verificering:* stillbillede af prøve 22 i lyst og mørkt tema. Farverne kan skelnes fra hinanden og fra skjulte lag. Labels læst fra siden.
+
+- [ ] **8. Fortryd begrænset til 5** [uafhængig efter 3]
+  Test først, så `undosLeft`, `undo`, `addExtra` og `reset` i `logic.js`.
+  *Filer:* `tests/logic.test.js`, `logic.js`
+  *AK:* 16–18
+  *Verificering:* tests af 5 fortryd, afvist sjette, Forfra og fortryd af ekstra glas består.
+
+- [ ] **9. Fortryd i brugerfladen** (efter 4 og 8)
+  Knappen viser "Fortryd 3" og er slået fra ved 0. Boksen ved låst stilling viser kun fortryd, når det er muligt.
+  *Filer:* `index.html`
+  *AK:* 16, 20
+  *Verificering:* stillbilleder af knappen ved 5, 1 og 0 fortryd og af boksen ved låst stilling med og uden fortryd tilbage.
+
+- [ ] **10. Gammel fremgang konverteres** [uafhængig efter 8]
+  Test først, så `migrate`, og brug den ved opstart.
+  *Filer:* `tests/logic.test.js`, `logic.js`, `index.html`
+  *AK:* 28, 29
+  *Verificering:* test af gemt tilstand fra nuværende version giver 5 fortryd, og ødelagte data giver `null`. I testbrowser åbner en gemt tilstand i det gamle format på samme prøve.
+
+## Afslutning
+
+- [ ] **11. Samlet tjek og udgivelse**
+  Kør alle tests og browsertjek fra planen. Opdatér README med testkommandoen, tæl cacheversionen op i `sw.js`, og push.
+  *Filer:* `README.md`, `sw.js`
+  *AK:* alle; 30 og 32 testes af dig på iPhone
+  *Verificering:* gennemgang af AK 1–34 med den test eller det tjek, der dækker hvert.
