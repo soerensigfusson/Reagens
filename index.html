@@ -60,8 +60,8 @@ header,.hint{position:relative;z-index:3}
 <style>
 main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px 16px;position:relative}
 #cv{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
-#rack{--w:clamp(36px,11vw,54px);display:grid;grid-template-columns:repeat(var(--cols,5),var(--w));gap:50px calc(var(--w)*.34);justify-content:center;position:relative;z-index:2}
-.tube{width:var(--w);height:calc(var(--w)*3.5);padding:0;border:0;background:transparent;border-radius:0 0 calc(var(--w)/2) calc(var(--w)/2)}
+#rack{--w:44px;--gy:50px;--gx:15px;--ar:3.5;display:grid;grid-template-columns:repeat(var(--cols,5),var(--w));gap:var(--gy) var(--gx);justify-content:center;position:relative;z-index:2}
+.tube{width:var(--w);height:calc(var(--w)*var(--ar));position:relative;padding:0;border:0;background:transparent;border-radius:0 0 calc(var(--w)/2) calc(var(--w)/2)}
 #win,#lose{position:absolute;inset:auto 16px 50% 16px;transform:translateY(50%) rotate(-1deg);max-width:340px;margin:0 auto;background:linear-gradient(var(--card1),var(--card2));border:2px solid var(--ink);border-radius:14px;
 box-shadow:0 18px 40px var(--shade),0 4px 0 var(--edge);padding:20px;display:none;flex-direction:column;gap:10px;z-index:5}
 #win.on,#lose.on{display:flex;animation:pop .55s cubic-bezier(.3,1.5,.5,1) .7s backwards}
@@ -71,6 +71,7 @@ box-shadow:0 18px 40px var(--shade),0 4px 0 var(--edge);padding:20px;display:non
 #next,#lr{background:linear-gradient(var(--strong1),var(--strong2));color:var(--strong-ink);border:0;border-radius:10px;padding:13px;font-weight:600;font-size:15px;box-shadow:inset 0 1px 0 #ffffff40,0 3px 0 var(--edge)}
 #lose .sec{background:transparent;color:var(--ink);border:1.5px solid var(--ink);border-radius:10px;padding:11px;font-weight:600;font-size:14px}
 #lose .sec[hidden]{display:none}
+.tube::before{content:"";position:absolute;top:-14px;bottom:-14px;left:calc(var(--gx)/-2);right:calc(var(--gx)/-2)} /* trykflade over hele cellen */
 </style>
 <main>
   <canvas id="cv" aria-hidden="true"></canvas>
@@ -296,7 +297,7 @@ function drawShelves(){
   const rows={};
   V.forEach(v=>{const k=Math.round(v.y);(rows[k]=rows[k]||[]).push(v);});
   Object.values(rows).forEach(r=>{
-    const x0=Math.min(...r.map(v=>v.x))-18, x1=Math.max(...r.map(v=>v.x+v.w))+18, y=r[0].y+r[0].h+1;
+    const x0=Math.max(10,Math.min(...r.map(v=>v.x))-18), x1=Math.min(cv.clientWidth-10,Math.max(...r.map(v=>v.x+v.w))+18), y=r[0].y+r[0].h+1;
     const sh=ctx.createLinearGradient(0,y+12,0,y+34);sh.addColorStop(0,'rgba('+C.shadow+','+(.28*C.shadowK)+')');sh.addColorStop(1,'rgba('+C.shadow+',0)');
     ctx.fillStyle=sh; rr(x0+6,y+10,x1-x0-12,24,10); ctx.fill();
     const gr=ctx.createLinearGradient(0,y,0,y+13);gr.addColorStop(0,C.shelf[0]);gr.addColorStop(.25,C.shelf[1]);gr.addColorStop(1,C.shelf[2]);
@@ -407,6 +408,32 @@ g.ticker.add((time,delta)=>{
 });
 
 /* ---------- synk mellem spil og billede ---------- */
+/* Glassenes størrelse ud fra den ledige plads (AK 15).
+   Antal rækker vælges, så glassene bliver størst. Er højden knap, bliver glassene lidt lavere og bredere.
+   Kolonnerne spredes ud over bredden, og hvert glas kan trykkes i hele sin celle. */
+function layout(){
+  const n=S.tubes.length, m=rack.parentElement, aw=m.clientWidth-32, ah=m.clientHeight-16;
+  const room=64, gy=w=>Math.max(38,w*1.05);
+  const fit=(rows,ar)=>{
+    const cols=Math.ceil(n/rows); let w=Math.min(54,aw/(cols+.34*(cols-1)));
+    while(w>16&&rows*ar*w+(rows-1)*gy(w)+room>ah)w-=.5;
+    return {rows,cols,ar,w};
+  };
+  let best=null;
+  for(let rows=1;rows<=3;rows++){
+    let f=fit(rows,3.5);
+    for(let ar=3.4;f.w<42&&ar>=2.79;ar-=.1)f=fit(rows,ar);   // lavere glas, hvis de ellers bliver smalle
+    if(!best||f.w>best.w+.5)best=f;
+  }
+  const {rows,cols,ar,w}=best;
+  const gx=cols>1?Math.max(w*.34,Math.min(w*1.1,(aw-cols*w)/(cols-1))):0;
+  rack.style.setProperty('--cols',cols);
+  rack.style.setProperty('--w',w.toFixed(1)+'px');
+  rack.style.setProperty('--ar',ar.toFixed(2));
+  rack.style.setProperty('--gx',gx.toFixed(1)+'px');
+  rack.style.setProperty('--gy',gy(w).toFixed(1)+'px');
+  rack.dataset.rows=rows;
+}
 function ensure(){
   const n=S.tubes.length;
   while(rack.children.length<n){
@@ -416,7 +443,7 @@ function ensure(){
   while(rack.children.length>n)rack.lastChild.remove();
   while(V.length<n)V.push({x:0,y:0,w:40,h:140,dx:0,dy:0,ax:0,ar:0,lift:0,rot:0,sx:1,sy:1,slosh:0,px:0,front:false,layers:[],cork:null,surfY:0});
   V.length=n;
-  rack.style.setProperty('--cols',n<=6?n:Math.ceil(n/2));
+  layout();
 }
 function sync(animate){
   ensure();
@@ -518,7 +545,7 @@ $('next').addEventListener('click',()=>newLevel(S.level+1));
 $('lx').addEventListener('click',()=>$('extra').click());
 $('lu').addEventListener('click',()=>$('undo').click());
 $('lr').addEventListener('click',()=>$('reset').click());
-window.addEventListener('resize',mark);
+window.addEventListener('resize',()=>{if(S){layout();mark();}});
 if(window.ResizeObserver)new ResizeObserver(mark).observe(document.body);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(mark);
 

@@ -27,10 +27,15 @@ Farve 10–12 bliver **lime**, **hvid** og **vinrød**. De er valgt, så de skil
 
 ### 5. Glassenes størrelse beregnes ud fra skærmen
 
+*Ændret 16. december 2026 efter tjek på iPhone SE, godkendt. Den oprindelige regel (1 række op til 6 glas, 2 op til 12, ellers 3) gav 30 px brede glas på iPhone SE.*
+
 I dag har glassene en fast bredde efter skærmens bredde, og der er højst to rækker. Med 12 farver, 2 tomme glas og ekstra glas bliver det 15 glas, som ikke kan være der (AK 15). Fremover:
 
-- Op til 6 glas: én række. 7–12 glas: to rækker. 13 eller flere: tre rækker.
-- Glassenes bredde beregnes i JavaScript ud fra både den ledige bredde og højde mellem overskrift og knapper, og sættes som `--w`. Glas, hylder og afstande skaleres med.
+- Glassenes bredde beregnes i JavaScript ud fra både den ledige bredde og højde mellem overskrift og knapper. Der prøves med 1, 2 og 3 rækker, og det antal, der giver de største glas, vælges.
+- Er glassene smallere end 42 px, gøres de lavere og bredere, ned til et forhold på 2,8 mellem højde og bredde (normalt 3,5).
+- Kolonnerne spredes ud over den ledige bredde.
+- Trykfladen dækker hele glassets felt, inklusive luften ved siden af og lidt over og under, så den er mindst 44 px bred.
+- Hylderne holder sig inden for skærmens kant.
 
 ### 6. Fortryd tælles i tilstanden
 

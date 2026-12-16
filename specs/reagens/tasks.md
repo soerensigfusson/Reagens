@@ -32,11 +32,11 @@ Opgaver mærket **[uafhængig]** kan laves i vilkårlig rækkefølge efter de op
 
 ## Nye funktioner
 
-- [ ] **5. Pladsberegning og tre rækker** [uafhængig efter 4]
+- [x] **5. Pladsberegning og tre rækker** [uafhængig efter 4]
   Beregn glassenes bredde ud fra ledig bredde og højde, og brug tre rækker ved 13 glas eller flere. Lægges før de nye farver, fordi det er planens største risiko.
   *Filer:* `index.html`
   *AK:* 15
-  *Verificering:* stillbilleder med 15 glas på 375×667 og 390×844 i begge temaer. Er glassene for små at ramme på iPhone SE, stopper jeg og foreslår en ændring af spec'en.
+  *Verificering:* stillbilleder med 15 glas på 375×667 og 390×844 i begge temaer. Er glassene for små at ramme på iPhone SE, stopper jeg og foreslår en ændring af spec'en. *Udført 16. december: gav 30 px glas, planen blev ændret (se plan.md punkt 5). Resultat: 37 px glas og 76 px trykflade på iPhone SE, 42 px glas på iPhone 15.*
 
 - [ ] **6. Sværhedsgrad efter prøve 13** [uafhængig efter 3]
   Test først, så `levelConfig` for 10–12 farver og skjulte lag fra prøve 14.
