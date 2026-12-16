@@ -70,8 +70,34 @@ Opgaver mærket **[uafhængig]** kan laves i vilkårlig rækkefølge efter de op
 
 ## Afslutning
 
-- [ ] **11. Samlet tjek og udgivelse**
+- [x] **11. Samlet tjek og udgivelse**
   Kør alle tests og browsertjek fra planen. Opdatér README med testkommandoen, tæl cacheversionen op i `sw.js`, og push.
   *Filer:* `README.md`, `sw.js`
   *AK:* alle; 30 og 32 testes af dig på iPhone
   *Verificering:* gennemgang af AK 1–34 med den test eller det tjek, der dækker hvert.
+
+## Gennemgang af acceptkriterier (16. december 2026)
+
+Automatiske tests: `node --test`, 22 tests, alle bestået. Browsertjek: testbrowser med styret animationsur, stillbilleder.
+
+| AK | Dækket af |
+|---|---|
+| 1, 7 | Test: blanding for prøve 1–30 (4 af hver farve, løsbar, intet færdigt glas) |
+| 2 | Tests: hældning ved fuld/delvis plads og i tomt glas, `canPour` |
+| 3, 4 | Test: `decideTap` (vælg, fravælg, hæld, skift valg, afvis) |
+| 5, 6 | Test: `isDone`, `isSolved` |
+| 8, 9 | Tests: kun øverste lag synligt, skjult lag afsløres efter hæld |
+| 10–14 | Test: `levelConfig` for prøve 1–40 mod tabel fra spec'en |
+| 15 | Browser: 15 glas på 375×647 og 393×759, 8 og 11 glas; alle synlige, trykflade 60–100 px |
+| 16–18 | Tests: 5 fortryd, sjette afvist, Forfra, fortryd af ekstra glas. Browser: knappen ved 5 og 0 |
+| 19 | Tests: stillingen fra skærmbilledet er låst, med ekstra glas ikke, ny prøve ikke |
+| 20 | Browser: boksen med og uden fortryd tilbage |
+| 21–26 | Browser: billedstribe af hæld fra øverste til nederste række, valg og prop |
+| 27 | Browser: med reduceret bevægelse står alt stille lige efter trækket |
+| 28, 29 | Tests: `migrate` af ny og gammel gemt tilstand og ødelagte data. Browser: gammelt format åbner på prøve 7 med 5 fortryd |
+| 30, 32 | **Manuelt på iPhone** (installation og opdatering) |
+| 31 | Browser: genstart uden net efter første åbning |
+| 33 | Browser: alle 12 farver og 15 glas i lyst og mørkt tema |
+| 34 | Browser: glassenes labels læst fra siden, fx "Glas 3: gul, lime, skjult" |
+
+Afvigelser fra planen: punkt 5 om glassenes størrelse blev ændret 16. december (godkendt). Testkommandoen er `node --test` i stedet for `node --test tests/`.
