@@ -50,19 +50,19 @@ Opgaver mærket **[uafhængig]** kan laves i vilkårlig rækkefølge efter de op
   *AK:* 11, 33, 34
   *Verificering:* stillbillede af prøve 22 i lyst og mørkt tema. Farverne kan skelnes fra hinanden og fra skjulte lag. Labels læst fra siden.
 
-- [ ] **8. Fortryd begrænset til 5** [uafhængig efter 3]
+- [x] **8. Fortryd begrænset til 5** [uafhængig efter 3]
   Test først, så `undosLeft`, `undo`, `addExtra` og `reset` i `logic.js`.
   *Filer:* `tests/logic.test.js`, `logic.js`
   *AK:* 16–18
   *Verificering:* tests af 5 fortryd, afvist sjette, Forfra og fortryd af ekstra glas består.
 
-- [ ] **9. Fortryd i brugerfladen** (efter 4 og 8)
+- [x] **9. Fortryd i brugerfladen** (efter 4 og 8)
   Knappen viser "Fortryd 3" og er slået fra ved 0. Boksen ved låst stilling viser kun fortryd, når det er muligt.
   *Filer:* `index.html`
   *AK:* 16, 20
   *Verificering:* stillbilleder af knappen ved 5, 1 og 0 fortryd og af boksen ved låst stilling med og uden fortryd tilbage.
 
-- [ ] **10. Gammel fremgang konverteres** [uafhængig efter 8]
+- [x] **10. Gammel fremgang konverteres** [uafhængig efter 8]
   Test først, så `migrate`, og brug den ved opstart.
   *Filer:* `tests/logic.test.js`, `logic.js`, `index.html`
   *AK:* 28, 29

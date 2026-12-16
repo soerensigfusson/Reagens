@@ -133,3 +133,53 @@ test('AK 1, 7, 11: prøve 14–30 har 4 af hver farve, kan løses og intet færd
     assert.equal(S.mystery,cfg.mystery);
   }
 });
+
+/* ---- AK 16–18: fortryd, forfra og ekstra glas ---- */
+test('AK 16: ny prøve har 5 fortryd, og det sjette afvises',()=>{
+  assert.equal(L.newState(3,rng(5)).undosLeft,5); assert.equal(L.MAX_UNDOS,5);
+  // 6 træk frem og tilbage med det øverste lag
+  const S=Object.assign(st([[1],[]]),{undosLeft:5});
+  for(let k=0;k<6;k++)assert.equal(L.pour(S,k%2?1:0,k%2?0:1),1,'træk '+(k+1));
+  for(let k=0;k<5;k++)assert.ok(L.undo(S),'fortryd '+(k+1));
+  assert.equal(S.undosLeft,0);
+  assert.ok(!L.undo(S),'sjette fortryd afvises');
+});
+test('AK 16: fortryd uden træk at fortryde afvises og koster intet',()=>{
+  const S=L.newState(1,rng(1));
+  assert.ok(!L.undo(S)); assert.equal(S.undosLeft,5);
+});
+test('AK 17: Forfra sætter prøven tilbage, giver 5 fortryd og nulstiller træk',()=>{
+  const S=L.newState(4,rng(9)), start=JSON.stringify(S.tubes);
+  const a=S.tubes.findIndex(t=>t.length), e=S.tubes.findIndex(t=>!t.length);
+  assert.ok(L.pour(S,a,e)); assert.ok(L.undo(S)); assert.ok(L.pour(S,a,e)); assert.ok(L.addExtra(S));
+  assert.ok(L.reset(S));
+  assert.equal(JSON.stringify(S.tubes),start);
+  assert.equal(S.undosLeft,5); assert.equal(S.moves,0); assert.equal(S.extra,false); assert.equal(S.history.length,0);
+});
+test('AK 18: ét ekstra glas pr. prøve, og at fortryde det bruger ét fortryd',()=>{
+  const S=L.newState(2,rng(4)), n=S.tubes.length;
+  assert.ok(L.addExtra(S)); assert.equal(S.tubes.length,n+1); assert.ok(S.extra);
+  assert.ok(!L.addExtra(S),'kun ét');
+  assert.ok(L.undo(S)); assert.equal(S.tubes.length,n); assert.equal(S.extra,false); assert.equal(S.undosLeft,4);
+});
+
+/* ---- AK 28, 29: gemt fremgang ---- */
+// Gemt tilstand som den så ud i versionen før fortryd blev begrænset (uden undosLeft)
+const OLD={level:7,tubes:[[0,1,2,2],[1,0,3,2],[3,3,1,0],[2,0,1,3],[],[]],
+  hidden:[[true,true,false,false],[false,false,false,false],[false,false,false,false],[false,false,false,false],[],[]],
+  moves:3,history:[{tubes:[[0,1,2,2]],hidden:[[false]],extra:false}],extra:false,sel:2,
+  init:{tubes:[[0,1,2,2],[1,0,3,2],[3,3,1,0],[2,0,1,3],[],[]],hidden:[[],[],[],[],[],[]]},mystery:true};
+test('AK 29: gemt fremgang fra forrige version får 5 fortryd og beholder prøve og glas',()=>{
+  const S=L.migrate(JSON.parse(JSON.stringify(OLD)));
+  assert.equal(S.undosLeft,5); assert.equal(S.level,7); assert.equal(S.moves,3);
+  assert.deepEqual(S.tubes,OLD.tubes); assert.equal(S.sel,null,'intet valgt glas ved åbning');
+});
+test('AK 28: en gemt ny tilstand indlæses uændret, også fortryd tilbage',()=>{
+  const S=L.newState(9,rng(2)); S.undosLeft=2;
+  const T=L.migrate(JSON.parse(JSON.stringify(S)));
+  assert.equal(T.undosLeft,2); assert.deepEqual(T.tubes,S.tubes); assert.deepEqual(T.hidden,S.hidden);
+});
+test('AK 28: ødelagte data giver null',()=>{
+  [null,undefined,{},'tekst',{level:'7',tubes:[],hidden:[]},{level:3,tubes:[[1]],hidden:[]},{level:3,tubes:[[1]],hidden:[[false]]}]
+    .forEach(d=>assert.equal(L.migrate(d),null,JSON.stringify(d)));
+});

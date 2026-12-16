@@ -5,7 +5,7 @@
 const CAP=4;
 const copy=ts=>ts.map(t=>t.slice());
 
-const COLOR_COUNT=12;
+const COLOR_COUNT=12, MAX_UNDOS=5;
 /* Sværhedsgrad (AK 10–14): antal farver og om prøven har skjulte lag.
    Prøve 1–13: én farve mere hver 2. prøve, skjulte lag på ulige prøver fra 5.
    Prøve 14–21: én farve mere hver 3. prøve, skjulte lag undtagen på prøve 16 og 19.
@@ -66,7 +66,7 @@ function deal(colors,rng){
 function newState(level,rng){
   const cfg=levelConfig(level), tubes=deal(cfg.colors,rng);
   const hidden=tubes.map(t=>t.map((_,i)=>cfg.mystery&&i<t.length-1));
-  return {level,tubes,hidden,moves:0,history:[],extra:false,sel:null,
+  return {level,tubes,hidden,moves:0,undosLeft:MAX_UNDOS,history:[],extra:false,sel:null,
     init:{tubes:copy(tubes),hidden:copy(hidden)},mystery:cfg.mystery};
 }
 
@@ -95,6 +95,25 @@ function decideTap(S,i){
   if(prev===i)return {type:'deselect'};
   if(canPour(S.tubes,prev,i))return {type:'pour',from:prev,to:i};
   return selectable?{type:'select'}:{type:'refuse'};
+}
+
+/* Fortryd sidste træk eller ekstra glas. Koster ét af prøvens 5 fortryd (AK 16, 18). */
+function undo(S){
+  if(!(S.undosLeft>0)||!S.history.length)return false;
+  const h=S.history.pop();
+  S.tubes=h.tubes; S.hidden=h.hidden; S.extra=h.extra; S.sel=null;
+  S.moves++; S.undosLeft--; return true;
+}
+/* Ét tomt ekstra glas pr. prøve (AK 18) */
+function addExtra(S){
+  if(S.extra)return false;
+  S.history.push({tubes:copy(S.tubes),hidden:copy(S.hidden),extra:false});
+  S.tubes.push([]); S.hidden.push([]); S.extra=true; S.sel=null; return true;
+}
+/* Forfra: prøven som ved start, 5 fortryd og 0 træk (AK 17) */
+function reset(S){
+  S.tubes=copy(S.init.tubes); S.hidden=copy(S.init.hidden);
+  S.moves=0; S.history=[]; S.extra=false; S.sel=null; S.undosLeft=MAX_UNDOS; return true;
 }
 
 function hasMove(S){
@@ -131,6 +150,22 @@ function isDeadEnd(S){
   return true;
 }
 
-const api={CAP,COLOR_COUNT,copy,levelConfig,isDone,isSolved,solvable,deal,newState,canPour,pour,decideTap,hasMove,isDeadEnd};
+/* Læs gemt fremgang (AK 28, 29). Ældre gemte data uden fortryd-tæller får 5. Ugyldige data giver null. */
+function migrate(d){
+  if(!d||typeof d!=='object'||typeof d.level!=='number'||d.level<1)return null;
+  const okTubes=ts=>Array.isArray(ts)&&ts.length>0&&ts.every(t=>Array.isArray(t)&&t.length<=CAP);
+  if(!okTubes(d.tubes)||!Array.isArray(d.hidden)||d.hidden.length!==d.tubes.length)return null;
+  if(!d.tubes.every((t,i)=>Array.isArray(d.hidden[i])&&d.hidden[i].length===t.length))return null;
+  if(!d.init||!okTubes(d.init.tubes))return null;
+  return Object.assign(d,{
+    sel:null,
+    moves:typeof d.moves==='number'?d.moves:0,
+    history:Array.isArray(d.history)?d.history:[],
+    extra:!!d.extra, mystery:!!d.mystery,
+    undosLeft:typeof d.undosLeft==='number'?Math.max(0,Math.min(MAX_UNDOS,d.undosLeft)):MAX_UNDOS
+  });
+}
+
+const api={CAP,COLOR_COUNT,MAX_UNDOS,copy,undo,addExtra,reset,migrate,levelConfig,isDone,isSolved,solvable,deal,newState,canPour,pour,decideTap,hasMove,isDeadEnd};
 if(typeof module!=='undefined'&&module.exports)module.exports=api; else root.ReagensLogic=api;
 })(typeof window!=='undefined'?window:globalThis);
