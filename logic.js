@@ -5,9 +5,15 @@
 const CAP=4;
 const copy=ts=>ts.map(t=>t.slice());
 
-/* Sværhedsgrad: antal farver og om prøven har skjulte lag */
+const COLOR_COUNT=12;
+/* Sværhedsgrad (AK 10–14): antal farver og om prøven har skjulte lag.
+   Prøve 1–13: én farve mere hver 2. prøve, skjulte lag på ulige prøver fra 5.
+   Prøve 14–21: én farve mere hver 3. prøve, skjulte lag undtagen på prøve 16 og 19.
+   Prøve 22 og frem: 12 farver og altid skjulte lag. */
 function levelConfig(level){
-  return {colors:Math.min(3+Math.floor((level-1)/2),9), mystery:level>=5&&level%2===1};
+  const colors=level<=13?3+Math.floor((level-1)/2):level<16?9:level<19?10:level<22?11:COLOR_COUNT;
+  const mystery=level<5?false:level<=13?level%2===1:level<=21?(level!==16&&level!==19):true;
+  return {colors,mystery};
 }
 
 const isDone=t=>t.length===CAP&&t.every(c=>c===t[0]);
@@ -125,6 +131,6 @@ function isDeadEnd(S){
   return true;
 }
 
-const api={CAP,copy,levelConfig,isDone,isSolved,solvable,deal,newState,canPour,pour,decideTap,hasMove,isDeadEnd};
+const api={CAP,COLOR_COUNT,copy,levelConfig,isDone,isSolved,solvable,deal,newState,canPour,pour,decideTap,hasMove,isDeadEnd};
 if(typeof module!=='undefined'&&module.exports)module.exports=api; else root.ReagensLogic=api;
 })(typeof window!=='undefined'?window:globalThis);

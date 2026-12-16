@@ -38,13 +38,13 @@ Opgaver mærket **[uafhængig]** kan laves i vilkårlig rækkefølge efter de op
   *AK:* 15
   *Verificering:* stillbilleder med 15 glas på 375×667 og 390×844 i begge temaer. Er glassene for små at ramme på iPhone SE, stopper jeg og foreslår en ændring af spec'en. *Udført 16. december: gav 30 px glas, planen blev ændret (se plan.md punkt 5). Resultat: 37 px glas og 76 px trykflade på iPhone SE, 42 px glas på iPhone 15.*
 
-- [ ] **6. Sværhedsgrad efter prøve 13** [uafhængig efter 3]
+- [x] **6. Sværhedsgrad efter prøve 13** [uafhængig efter 3]
   Test først, så `levelConfig` for 10–12 farver og skjulte lag fra prøve 14.
   *Filer:* `tests/logic.test.js`, `logic.js`
   *AK:* 11, 14, og 1 og 7 for prøve 14–30
   *Verificering:* tabeltest for prøve 1–40 og blandingstest for prøve 1–30 består.
 
-- [ ] **7. Tre nye farver** (efter 5 og 6)
+- [x] **7. Tre nye farver** (efter 5 og 6)
   Tilføj lime, hvid og vinrød med navne til skærmlæser.
   *Filer:* `index.html`
   *AK:* 11, 33, 34

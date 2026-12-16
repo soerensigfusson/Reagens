@@ -111,3 +111,25 @@ test('AK 19: en ny prøve og en løst prøve er ikke låst',()=>{
   assert.ok(!L.isDeadEnd(L.newState(7,rng(11))));
   assert.ok(!L.isDeadEnd(st([[1,1,1,1],[]])));
 });
+
+/* ---- AK 11, 14: sværhedsgrad efter prøve 13 ---- */
+function expectedConfig(l){
+  const colors=l<=13?3+Math.floor((l-1)/2):l<16?9:l<19?10:l<22?11:12;
+  const mystery=l<5?false:l<=13?l%2===1:l<=21?(l!==16&&l!==19):true;
+  return {colors,mystery};
+}
+test('AK 10, 11, 13, 14: sværhedsgrad for prøve 1–40 følger spec\'en',()=>{
+  for(let l=1;l<=40;l++)assert.deepEqual(L.levelConfig(l),expectedConfig(l),'prøve '+l);
+  assert.equal(L.COLOR_COUNT,12);
+});
+test('AK 1, 7, 11: prøve 14–30 har 4 af hver farve, kan løses og intet færdigt glas',()=>{
+  for(let level=14;level<=30;level++)for(let s=1;s<=3;s++){
+    const S=L.newState(level,rng(level*100+s)), cfg=L.levelConfig(level);
+    const c=count(S.tubes);
+    assert.equal(Object.keys(c).length,cfg.colors,'prøve '+level);
+    Object.values(c).forEach(n=>assert.equal(n,4));
+    assert.equal(S.tubes.length,cfg.colors+2);
+    assert.ok(!S.tubes.some(L.isDone)); assert.ok(L.solvable(S.tubes),'løsbar prøve '+level);
+    assert.equal(S.mystery,cfg.mystery);
+  }
+});
