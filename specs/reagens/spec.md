@@ -2,6 +2,8 @@
 
 Status: **godkendt** 15. december 2026. Beskriver hele spillet. Det meste findes allerede. Det nye er markeret **(nyt)**.
 
+Ændring 18. december 2026: pusterum (AK 35–37 og en tilføjelse i AK 10 og 11), **godkendt** samme dag.
+
 ## Formål
 
 Et roligt farvesorteringsspil til telefonen for mig og min familie. Det skal føles levende og poleret som de store spil i App Store, men uden reklamer, køb, konti eller sporing. Det spilles som en app fra hjemmeskærmen og virker også uden net.
@@ -35,12 +37,18 @@ Et roligt farvesorteringsspil til telefonen for mig og min familie. Det skal fø
 
 ### Sværhedsgrad
 
-10. Prøve 1 har 3 farver. Der kommer én farve mere for hver 2 prøver, til prøve 13 har 9 farver (som nu).
-11. **(nyt)** Efter prøve 13 kommer der én farve mere for hver 3 prøver: 10 farver fra prøve 16, 11 fra prøve 19 og 12 fra prøve 22. Højere bliver det ikke.
+10. Prøve 1 har 3 farver. Der kommer én farve mere for hver 2 prøver, til prøve 13 har 9 farver (som nu). Gælder ikke pusterum (AK 35).
+11. **(nyt)** Efter prøve 13 kommer der én farve mere for hver 3 prøver: 10 farver fra prøve 16, 11 fra prøve 19 og 12 fra prøve 22. Højere bliver det ikke. Gælder ikke pusterum (AK 35).
 12. Der er altid 2 tomme glas ud over farvernes glas, før ekstra glas.
 13. Prøve 5, 7, 9, 11 og 13 har skjulte lag (som nu).
 14. **(nyt)** Fra prøve 14 til 21 har 2 ud af 3 prøver skjulte lag. Fra prøve 22 har alle prøver skjulte lag.
 15. **(nyt)** Alle glas kan ses på en iPhone i portræt uden at scrolle, også med 12 farver og ekstra glas.
+
+### Pusterum **(nyt 18. december)**
+
+35. Hver 5. prøve (5, 10, 15, 20 …) er et pusterum. Den har halvt så mange farver som en almindelig prøve med samme nummer ville have efter AK 10–11, rundet op, dog mindst 3. Eksempler: prøve 10 har 4 farver i stedet for 7, prøve 20 har 6 i stedet for 11.
+36. Et pusterum har skjulte lag efter de almindelige regler (AK 13–14) og 2 tomme glas som alle andre prøver.
+37. Et pusterum er mærket "Pusterum" ved prøvenummeret, så længe prøven spilles.
 
 ### Hjælp
 

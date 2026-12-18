@@ -127,3 +127,45 @@ migrate(saved)                -> State|null     // (AK 28, 29)
 - **Løsbarhed ved 12 farver.** Målt nu: 20 ud af 20 blandinger med 12 farver blev fundet løsbare, på cirka 5 ms hver. Lav risiko.
 - **Nye farver.** Lime, hvid og vinrød vurderes på stillbilleder i begge temaer. Ligner de andre farver for meget, vælges andre.
 - **Flytning af logik.** Den eksisterende opførsel må ikke ændre sig ved flytningen. Testene skrives før flytningen, så de dækker den.
+
+---
+
+## Ændring 18. december 2026: pusterum
+
+Status: **udkast til godkendelse**. Dækker AK 35–37 i `spec.md`.
+
+### 8. Pusterum i `levelConfig`
+
+`levelConfig(prøve)` får et tredje felt, `easy`, som er sandt for hver 5. prøve. For et pusterum bliver antallet af farver `max(3, ceil(normalt antal / 2))`, mens `mystery` beregnes som før (AK 35, 36). Så står alle regler for sværhedsgrad stadig ét sted.
+
+`newState` gemmer `easy` i tilstanden, og mærket på skærmen læser derfra.
+
+- *Fravalgt:* at udlede mærket af prøvenummeret på skærmen. En prøve, der er blandet før opdateringen, fx en almindelig prøve 10 med 7 farver, ville så fejlagtigt blive vist som pusterum.
+
+`migrate` sætter `easy` til falsk, hvis feltet mangler, så allerede blandede prøver ikke får mærket.
+
+### 9. Mærket "Pusterum"
+
+En lille mærkat under prøvenummeret i mærkatfeltet øverst til højre, i samme stil som resten og med farver fra temaet, så den virker i lyst og mørkt tema (AK 37). Den er skjult, når prøven ikke er et pusterum.
+
+### Filer
+
+| Fil | Ændring |
+|---|---|
+| `logic.js` | `easy` i `levelConfig`, `newState` og `migrate` |
+| `index.html` | Mærkaten og visning af den |
+| `tests/logic.test.js` | Tabellen for sværhedsgrad udvides, nye tests for pusterum |
+| `sw.js` | Cacheversionen tælles op |
+
+### Test
+
+| AK | Test eller tjek |
+|---|---|
+| 35 | Tabeltest af `levelConfig` for prøve 1–40 med pusterum. Blandingstest for prøve 5, 10 … 40: rigtigt antal farver, 4 af hver, løsbar |
+| 36 | Samme tabeltest: skjulte lag som efter AK 13–14, og 2 tomme glas |
+| 37 | Browser: mærkaten vises på et pusterum og ikke på en almindelig prøve, i lyst og mørkt tema og på iPhone SE |
+| 29 | Test: gammel gemt tilstand uden `easy` får ikke mærket |
+
+### Risici
+
+Lav. Pusterum med 3–6 farver er små blandinger, som allerede er dækket af de eksisterende tests for løsbarhed.
