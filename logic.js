@@ -9,11 +9,13 @@ const COLOR_COUNT=12, MAX_UNDOS=5;
 /* Sværhedsgrad (AK 10–14): antal farver og om prøven har skjulte lag.
    Prøve 1–13: én farve mere hver 2. prøve, skjulte lag på ulige prøver fra 5.
    Prøve 14–21: én farve mere hver 3. prøve, skjulte lag undtagen på prøve 16 og 19.
-   Prøve 22 og frem: 12 farver og altid skjulte lag. */
+   Prøve 22 og frem: 12 farver og altid skjulte lag.
+   Hver 5. prøve er et pusterum med halvt så mange farver, dog mindst 3 (AK 35, 36). */
 function levelConfig(level){
-  const colors=level<=13?3+Math.floor((level-1)/2):level<16?9:level<19?10:level<22?11:COLOR_COUNT;
+  const normal=level<=13?3+Math.floor((level-1)/2):level<16?9:level<19?10:level<22?11:COLOR_COUNT;
   const mystery=level<5?false:level<=13?level%2===1:level<=21?(level!==16&&level!==19):true;
-  return {colors,mystery};
+  const easy=level%5===0;
+  return {colors:easy?Math.max(3,Math.ceil(normal/2)):normal,mystery,easy};
 }
 
 const isDone=t=>t.length===CAP&&t.every(c=>c===t[0]);
@@ -67,7 +69,7 @@ function newState(level,rng){
   const cfg=levelConfig(level), tubes=deal(cfg.colors,rng);
   const hidden=tubes.map(t=>t.map((_,i)=>cfg.mystery&&i<t.length-1));
   return {level,tubes,hidden,moves:0,undosLeft:MAX_UNDOS,history:[],extra:false,sel:null,
-    init:{tubes:copy(tubes),hidden:copy(hidden)},mystery:cfg.mystery};
+    init:{tubes:copy(tubes),hidden:copy(hidden)},mystery:cfg.mystery,easy:cfg.easy};
 }
 
 function canPour(tubes,a,b){
@@ -161,7 +163,7 @@ function migrate(d){
     sel:null,
     moves:typeof d.moves==='number'?d.moves:0,
     history:Array.isArray(d.history)?d.history:[],
-    extra:!!d.extra, mystery:!!d.mystery,
+    extra:!!d.extra, mystery:!!d.mystery, easy:!!d.easy,
     undosLeft:typeof d.undosLeft==='number'?Math.max(0,Math.min(MAX_UNDOS,d.undosLeft)):MAX_UNDOS
   });
 }

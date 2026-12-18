@@ -106,27 +106,40 @@ Afvigelser fra planen: punkt 5 om glassenes størrelse blev ændret 16. december
 
 ## Ændring 18. december 2026: pusterum
 
-Status: **udkast til godkendelse**.
+Status: **godkendt** 18. december 2026.
 
-- [ ] **12. Tests for pusterum**
+- [x] **12. Tests for pusterum**
   Udvid tabellen for sværhedsgrad med pusterum, og tilføj tests for blanding af pusterum og for gammel gemt tilstand uden `easy`. Testene fejler.
   *Filer:* `tests/logic.test.js`
   *AK:* 29, 35, 36
   *Verificering:* testene kører og fejler af den forventede grund.
 
-- [ ] **13. Pusterum i logikken** (efter 12)
+- [x] **13. Pusterum i logikken** (efter 12)
   `easy` i `levelConfig`, `newState` og `migrate`.
   *Filer:* `logic.js`
   *AK:* 29, 35, 36
   *Verificering:* alle tests består.
 
-- [ ] **14. Mærkaten "Pusterum"** (efter 13)
+- [x] **14. Mærkaten "Pusterum"** (efter 13)
   *Filer:* `index.html`
   *AK:* 37, 33
   *Verificering:* stillbilleder af prøve 10 og 11 i lyst og mørkt tema og af prøve 20 på iPhone SE.
 
-- [ ] **15. Udgivelse**
+- [x] **15. Udgivelse**
   Tæl cacheversionen op, kør alle tests, push, og gennemgå AK 35–37.
   *Filer:* `sw.js`, `specs/reagens/tasks.md`
   *AK:* 35–37
   *Verificering:* alle tests består, og gennemgangen står nederst i denne fil.
+
+### Gennemgang af pusterum (18. december 2026)
+
+Automatiske tests: `node --test`, 25 tests, alle bestået.
+
+| AK | Dækket af |
+|---|---|
+| 35 | Tests: tabellen for prøve 1–40 med pusterum, spec'ens eksempler (prøve 10: 4 farver, prøve 20: 6) og blanding af prøve 5–40 (4 af hver farve, løsbar) |
+| 36 | Samme tests: skjulte lag efter AK 13–14 og 2 tomme glas |
+| 37 | Browser: mærkaten vises på prøve 10 og 20 og ikke på prøve 11, i lyst og mørkt tema og på iPhone SE |
+| 29 | Test: gemt prøve fra før pusterum får ikke mærket |
+
+Ingen afvigelser fra planen.

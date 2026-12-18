@@ -82,7 +82,7 @@ test('AK 9: et skjult lag bliver synligt, når det kommer øverst',()=>{
 
 /* ---- AK 10, 12, 13: sværhedsgrad til og med prøve 13 ---- */
 test('AK 10, 13: farver og skjulte lag for prøve 1–13',()=>{
-  const colors=[3,3,4,4,5,5,6,6,7,7,8,8,9];
+  const colors=[3,3,4,4,3,5,6,6,7,4,8,8,9];   // prøve 5 og 10 er pusterum
   const mystery=[0,0,0,0,1,0,1,0,1,0,1,0,1];
   for(let l=1;l<=13;l++){
     assert.equal(L.levelConfig(l).colors,colors[l-1],'farver prøve '+l);
@@ -114,11 +114,12 @@ test('AK 19: en ny prøve og en løst prøve er ikke låst',()=>{
 
 /* ---- AK 11, 14: sværhedsgrad efter prøve 13 ---- */
 function expectedConfig(l){
-  const colors=l<=13?3+Math.floor((l-1)/2):l<16?9:l<19?10:l<22?11:12;
+  const normal=l<=13?3+Math.floor((l-1)/2):l<16?9:l<19?10:l<22?11:12;
   const mystery=l<5?false:l<=13?l%2===1:l<=21?(l!==16&&l!==19):true;
-  return {colors,mystery};
+  const easy=l%5===0;                                   // AK 35: hver 5. prøve er et pusterum
+  return {colors:easy?Math.max(3,Math.ceil(normal/2)):normal,mystery,easy};
 }
-test('AK 10, 11, 13, 14: sværhedsgrad for prøve 1–40 følger spec\'en',()=>{
+test('AK 10, 11, 13, 14, 35, 36: sværhedsgrad for prøve 1–40 følger spec\'en',()=>{
   for(let l=1;l<=40;l++)assert.deepEqual(L.levelConfig(l),expectedConfig(l),'prøve '+l);
   assert.equal(L.COLOR_COUNT,12);
 });
@@ -182,4 +183,27 @@ test('AK 28: en gemt ny tilstand indlæses uændret, også fortryd tilbage',()=>
 test('AK 28: ødelagte data giver null',()=>{
   [null,undefined,{},'tekst',{level:'7',tubes:[],hidden:[]},{level:3,tubes:[[1]],hidden:[]},{level:3,tubes:[[1]],hidden:[[false]]}]
     .forEach(d=>assert.equal(L.migrate(d),null,JSON.stringify(d)));
+});
+
+/* ---- AK 35, 36: pusterum ---- */
+test('AK 35, 36: spec\'ens eksempler på pusterum',()=>{
+  assert.deepEqual(L.levelConfig(10),{colors:4,mystery:false,easy:true});
+  assert.deepEqual(L.levelConfig(20),{colors:6,mystery:true,easy:true});
+  assert.equal(L.levelConfig(11).easy,false);
+});
+test('AK 1, 7, 35, 36: pusterum 5–40 blandes med rigtigt antal farver og kan løses',()=>{
+  for(let level=5;level<=40;level+=5){
+    const S=L.newState(level,rng(level)), cfg=L.levelConfig(level), c=count(S.tubes);
+    assert.equal(S.easy,true,'prøve '+level);
+    assert.equal(Object.keys(c).length,cfg.colors);
+    Object.values(c).forEach(n=>assert.equal(n,4));
+    assert.equal(S.tubes.filter(t=>!t.length).length,2,'2 tomme glas');
+    assert.equal(S.mystery,cfg.mystery);
+    assert.ok(L.solvable(S.tubes));
+  }
+  assert.equal(L.newState(11,rng(1)).easy,false);
+});
+test('AK 29: gemt prøve fra før pusterum får ikke mærket',()=>{
+  const S=L.migrate(JSON.parse(JSON.stringify(Object.assign({},OLD,{level:10}))));
+  assert.equal(S.easy,false);
 });

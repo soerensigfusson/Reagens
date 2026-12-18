@@ -132,7 +132,7 @@ migrate(saved)                -> State|null     // (AK 28, 29)
 
 ## Ændring 18. december 2026: pusterum
 
-Status: **udkast til godkendelse**. Dækker AK 35–37 i `spec.md`.
+Status: **godkendt** 18. december 2026. Dækker AK 35–37 i `spec.md`.
 
 ### 8. Pusterum i `levelConfig`
 
